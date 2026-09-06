@@ -13,9 +13,7 @@ class TradeFeed
 
 public:
 	using Callback = std::function<void(const Trade&)>;
-
 	void  setCallback(Callback cb);
-
 	void parse(const json& message);
 
 private:

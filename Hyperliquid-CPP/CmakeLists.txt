@@ -33,6 +33,14 @@ add_library(HyperliquidCPP
 	src/Dispatcher.cpp
 	src/BBOFeed.cpp
 	src/L2BookFeed.cpp
+	src/UserEventFeed.cpp
+	src/UserFillsFeed.cpp
+	src/CandleFeed.cpp
+	src/OrderUpdateFeed.cpp
+	src/UserFundingFeed.cpp
+	src/ActiveAssetCtxFeed.cpp
+	src/ActiveAssetDataFeed.cpp
+	src/UserNonFundLedgerUpdatesFeed.cpp
 	)
 
 
@@ -56,7 +64,16 @@ target_sources(HyperliquidCPP
 			include/BBOFeed.h
 			include/TradeFeed.h
 			include/L2BookFeed.h
-			include/WSTypes.h)
+			include/WSTypes.h
+			include/UserEventFeed.h
+			include/UserFillsFeed.h
+			include/CandleFeed.h
+			include/OrderUpdateFeed.h
+			include/UserFundingFeed.h
+			include/ActiveAssetCtxFeed.h
+			include/ActiveAssetDataFeed.h
+			include/UserNonFundLedgerUpdatesFeed.h
+)
 			
 
 

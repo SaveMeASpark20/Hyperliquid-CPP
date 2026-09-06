@@ -126,3 +126,173 @@ void WSConnect::subscribeL2Book(std::string_view coin) {
 		dispatcher_.dispatch(response);
 	}
 }
+
+void WSConnect::subscribeUserEvent(std::string_view user) {
+	json subscribe_msg = {
+			{"method", "subscribe"},
+			{"subscription", {
+				{"type", "userEvents"},
+				{"user", user}
+			}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;) {
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		//std::cout << response << '\n';
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeUserFills(std::string_view user, bool isAggregrateByTime)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "userFills"},
+			{"user", user},
+			{"aggregrateByTime", isAggregrateByTime}
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeCandle(std::string_view coin, std::string_view interval)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "candle"},
+			{"coin", coin},
+			{"interval", interval}
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeOrderUpdate(std::string_view user)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "orderUpdates"},
+			{"user", user},
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeUserFunding(std::string_view user)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "userFundings"},
+			{"user", user},
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeActiveAssetCtx(std::string_view coin)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "activeAssetCtx"},
+			{"coin", coin},
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeActiveAssetData(std::string_view coin, std::string_view user)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "activeAssetData"},
+			{"coin", coin},
+			{"user", user},
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}
+
+void WSConnect::subscribeUserNonFundLedgerUpdates(std::string_view user)
+{
+	json subscribe_msg = {
+		{"method", "subscribe"},
+		{"subscription", {
+			{"type", "userNonFundingLedgerUpdates"},
+			{"user", user},
+		}}
+	};
+
+	ws_.write(net::buffer(subscribe_msg.dump()));
+
+	for (;;)
+	{
+		buffer_.consume(buffer_.size());
+		ws_.read(buffer_);
+		auto response = json::parse(beast::buffers_to_string(buffer_.data()));
+		dispatcher_.dispatch(response);
+	}
+}

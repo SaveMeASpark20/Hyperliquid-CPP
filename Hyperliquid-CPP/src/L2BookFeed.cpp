@@ -31,8 +31,8 @@ void L2BookFeed::parse(const json& message)
 	//
 	//std::cout << "levels bids size: " << data["levels"][1].size();
 
-	l2Book.bids.reserve(data["levels"][0].size());
-	l2Book.asks.reserve(data["levels"][1].size());
+	l2Book.bids.reserve(bids.size());
+	l2Book.asks.reserve(asks.size());
 
 	l2Book.coin = data["coin"];
 	l2Book.time = data["time"];
