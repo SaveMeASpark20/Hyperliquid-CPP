@@ -1,0 +1,20 @@
+```
+cd C:\Hyperliquid_CPP\Hyperliquid-CPP
+
+Remove-Item -Recurse -Force build 
+
+cmake -S . -B build `
+  -DCMAKE_TOOLCHAIN_FILE=C:/Users/Acer_/vcpkg/scripts/buildsystems/vcpkg.cmake `
+  -DCMAKE_PREFIX_PATH=C:/Users/Acer_/vcpkg/installed/x64-windows
+
+if ($LASTEXITCODE -ne 0) { throw "CMake configuration failed" }
+
+cmake --build build --config Release
+
+if ($LASTEXITCODE -ne 0) { throw "HyperliquidCPP build failed" }
+
+cmake --install build --config Release --prefix C:\Hyperliquid_CPP\HLInstall
+
+if ($LASTEXITCODE -ne 0) { throw "HyperliquidCPP installation failed" }
+
+```

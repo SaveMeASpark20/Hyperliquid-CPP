@@ -9,35 +9,26 @@ void ActiveAssetCtxFeed::setCallback(
 
 void ActiveAssetCtxFeed::parse(const json& message)
 {
-	std::cout << "1. parse() called\n";
 
 	if (!message.contains("channel"))
 	{
-		std::cout << "2. no channel\n";
+		std::cout << "No channel\n";
 		return;
 	}
 
-	std::cout << "3. channel exists\n";
 
 	if (message["channel"] != "activeAssetCtx" && message["channel"] != "activeSpotAssetCtx")
 	{
-		std::cout << "4. wrong channel\n";
+		std::cout << "Wrong channel\n";
 		return;
 	}
 
-	std::cout << "5. correct channel\n";
-
 	const auto& asset = message["data"];
-
-	std::cout << "6. data exists\n";
 
 	WsActiveAssetsSpotOrPerp activeAsset;
 
-	std::cout << "7. struct created\n";
 
-	std::cout << "WsActiveAssetsSpotOrPerp: "
-		<< asset.dump()
-		<< "\n";
+
 
 	//const auto& asset = message["data"];
 	//WsActiveAssetsSpotOrPerp activeAsset;

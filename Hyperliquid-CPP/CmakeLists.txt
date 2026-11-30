@@ -19,6 +19,8 @@ find_package(nlohmann_json CONFIG REQUIRED)
 find_package(msgpack-cxx CONFIG REQUIRED)
 find_package(cryptopp CONFIG REQUIRED)
 find_package(libsecp256k1 CONFIG REQUIRED)
+find_package(simdjson CONFIG REQUIRED)
+
 
 
 #compile all .cpp which create a .HyperliquidCPP.lib
@@ -40,8 +42,8 @@ add_library(HyperliquidCPP
 	src/UserFundingFeed.cpp
 	src/ActiveAssetCtxFeed.cpp
 	src/ActiveAssetDataFeed.cpp
-	src/UserNonFundLedgerUpdatesFeed.cpp
-	)
+	src/UserNonFundLedgerUpdatesFeed.cpp 
+	src/HyperliquidConfig.cpp)
 
 
 add_library(HyperliquidCPP::HyperliquidCPP ALIAS HyperliquidCPP)
@@ -73,6 +75,8 @@ target_sources(HyperliquidCPP
 			include/ActiveAssetCtxFeed.h
 			include/ActiveAssetDataFeed.h
 			include/UserNonFundLedgerUpdatesFeed.h
+			include/AllMids.h
+			include/HyperliquidConfig.h
 )
 			
 
@@ -87,7 +91,7 @@ target_include_directories(HyperliquidCPP
 #this will create a HLcpp.exe
 add_executable(HLcpp
 	test/main.cpp
- )
+  "include/WSConn.h" "include/AllMids.h" "include/HyperliquidConfig.h" "src/HyperliquidConfig.cpp")
 
 
 # link the dependencies to HYPERLIQUIDCPP
@@ -100,7 +104,17 @@ target_link_libraries(HyperliquidCPP
 		msgpack-cxx
 		cryptopp::cryptopp
 		libsecp256k1::secp256k1
+		simdjson::simdjson
+		
 )
+
+if(WIN32)
+    target_link_libraries(HyperliquidCPP
+        PRIVATE
+            Advapi32
+    )
+endif()
+
 
 
 #THIS LINK HLcpp uses HyperliquidCPP
@@ -158,3 +172,5 @@ install(
 )
 
 
+
+configure_file(${CMAKE_SOURCE_DIR}/config.json ${CMAKE_CURRENT_BINARY_DIR}/config.json COPYONLY)

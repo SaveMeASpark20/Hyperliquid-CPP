@@ -1,5 +1,4 @@
 #include "HttpClient.h"
-
 #include <boost/beast/core.hpp>
 #include <boost/beast/ssl.hpp>
 #include <boost/beast/websocket.hpp>
@@ -17,6 +16,12 @@ namespace ssl = net::ssl;
 using tcp = net::ip::tcp;
 using json = nlohmann::json;
 
+HttpClient::HttpClient(const HpConfig& config)
+    : host_(config.apiHost),
+    port_(config.apiPort)
+{
+}
+
 std::string HttpClient::post(
     const std::string& endpoint,
     const std::string& body)
@@ -30,11 +35,10 @@ std::string HttpClient::post(
         ioc,
         ctx
     };
-
     auto const results =
         resolver.resolve(
-            "api.hyperliquid.xyz",
-            "443"
+            host_,
+            port_
         );
 
     beast::get_lowest_layer(stream)
@@ -42,7 +46,7 @@ std::string HttpClient::post(
 
     SSL_set_tlsext_host_name(
         stream.native_handle(),
-        "api.hyperliquid.xyz"
+        host_.c_str()
     );
 
     stream.handshake(
@@ -57,7 +61,7 @@ std::string HttpClient::post(
 
     req.set(
         http::field::host,
-        "api.hyperliquid.xyz"
+        host_.c_str()
     );
 
     req.set(

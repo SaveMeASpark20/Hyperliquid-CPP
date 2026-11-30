@@ -18,7 +18,6 @@ void CandleFeed::parse(const json& message)
 
 	const auto& candleTick = message["data"];
 
-	std::cout << candleTick.dump()<< "\n";
 	
 	Candle candle;
 

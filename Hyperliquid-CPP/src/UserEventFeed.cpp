@@ -18,10 +18,6 @@ void UserEventFeed::parse(const json& message)
 
 	const auto& userEvent = message["data"];
 
-	std::cout << userEvent.dump(4) << "\n";
-
-	std::cout << "userEvent size: " << userEvent.size() << "\n";
-
 	WsUserEvent uEvent;
 
 	if (userEvent.contains("fills") && !userEvent["fills"].is_null())

@@ -12,6 +12,10 @@
 #include <boost/asio/ssl/context.hpp>
 
 #include "Dispatcher.h"
+#include "AllMids.h" 
+#include "HyperliquidConfig.h"
+
+// Accessing SharedMarketData definitions
 
 namespace beast = boost::beast;
 //namespace http = beast::http;
@@ -30,7 +34,8 @@ class WSConnect
 {
 
 public:
-	WSConnect();
+	explicit WSConnect(const HpConfig& config);
+
 	void connect();
 
 	Dispatcher& dispatcher()
@@ -49,6 +54,7 @@ public:
 	void subscribeActiveAssetCtx(std::string_view coin);
 	void subscribeActiveAssetData(std::string_view coin, std::string_view user);
 	void subscribeUserNonFundLedgerUpdates(std::string_view user);
+	void run();
 
 
 
@@ -61,6 +67,27 @@ private:
 	> ws_;
 	beast::flat_buffer buffer_;
 	Dispatcher dispatcher_;
+
+	std::string host_;
+	std::string port_;
 };
+
+
+//class HyperliquidWSListener {
+//private:
+//	boost::asio::io_context ioc;
+//	boost::asio::ssl::context ctx;
+//	boost::beast::websocket::stream<boost::asio::ssl::stream<boost::asio::ip::tcp::socket>> ws;
+//	SharedMarketData& marketDataRef;
+//
+//	HttpClient httpClient_;
+//
+//public:
+//	// Pass references to share memory footprint states
+//	HyperliquidWSListener(SharedMarketData& sharedState);
+//
+//	// Main thread execution caller block
+//	void startStreamLoop();
+//};
 
 #endif

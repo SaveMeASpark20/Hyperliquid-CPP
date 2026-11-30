@@ -16,24 +16,14 @@
 
 using json = nlohmann::json;
 
+HyperliquidSigner::HyperliquidSigner(const HpConfig& config)
+    : privateKey_(config.apiKey),
+    walletAddress_(config.walletAddress),
+        isMainnet_(config.isMainnet)
+{
 
+};
 
-
-Config HyperliquidSigner::loadConfig() {
-    std::ifstream file("config.json");
-
-    if (!file.is_open()) {
-        throw std::runtime_error("Cannot open config.json");
-    }
-
-    json j;
-    file >> j;
-
-    return {
-        j["private_key"],
-        j["wallet_address"]
-    };
-}
 
 json HyperliquidSigner::actionToJson(const OrderAction& action)
 {
@@ -286,14 +276,11 @@ HyperliquidSigner::packActionImpl(
         reinterpret_cast<const uint8_t*>(sbuf.data()) + sbuf.size()
     );
 
-    std::cout << "MessagePack (" << packed.size() << " bytes): ";
 
     for (uint8_t b : packed)
     {
         printf("%02x", b);
     }
-
-    std::cout << std::endl;
 
     return packed;
 }
@@ -389,8 +376,6 @@ HyperliquidSigner::getActionHash(
         }
     }
 
-    std::cout << "HASH INPUT HEX: ";
-
     for (uint8_t b : data)
     {
         printf("%02x", b);
@@ -400,31 +385,17 @@ HyperliquidSigner::getActionHash(
 
     auto hash = keccak256(data);
 
-    std::cout << "ACTION HASH: ";
-
     for (uint8_t b : hash)
     {
         printf("%02x", b);
     }
 
-    printf("\n");
-
-    std::cout << "\nDATA SIZE: "
-        << data.size()
-        << std::endl;
-
-    std::cout << "NONCE: "
-        << nonce
-        << std::endl;
-
-    std::cout << "LAST 9 BYTES: ";
 
     for (size_t i = data.size() - 9; i < data.size(); ++i)
     {
         printf("%02x", data[i]);
     }
 
-    printf("\n");
 
     return hash;
 }
@@ -446,7 +417,6 @@ L1Payload HyperliquidSigner::payLoadL1(AgentMessage phantom_agent) {
 SignedL1Action HyperliquidSigner::signL1Action(
     const  Action& action,
     std::string active_pool,
-    bool is_mainnet,
     std::optional<std::string> vaultAddress,
     std::optional<uint64_t> expiresAfter
 ) {
@@ -461,8 +431,8 @@ SignedL1Action HyperliquidSigner::signL1Action(
     std::vector<uint8_t> hashBytes = getActionHash(action, nonce, active_pool);
 
     std::string hashHex = bytesToHex(hashBytes);
-    std::cout << "hash: " << hashHex << "\n";
-    AgentMessage agent = getInfo(is_mainnet, hashBytes);
+
+    AgentMessage agent = getInfo(isMainnet_, hashBytes);
     L1Payload payload = payLoadL1(agent);
     json full;
 
@@ -480,8 +450,6 @@ SignedL1Action HyperliquidSigner::signL1Action(
         {"connectionId", payload.message.connectionId}
     };
 
-    std::cout << "data: " << full << " \n";
-
     // =========================================
     // 5. Generate EIP712 digest
     // =========================================
@@ -491,10 +459,9 @@ SignedL1Action HyperliquidSigner::signL1Action(
 
     LocalAccount wallet;
 
-    Config cfg = loadConfig();
-    wallet.address = cfg.wallet_address;
-    wallet.private_key = cfg.private_key;
-
+    
+    wallet.address = walletAddress_;
+    wallet.private_key = privateKey_;
 
     std::array<unsigned char, 32> digest_array;
 
@@ -510,22 +477,6 @@ SignedL1Action HyperliquidSigner::signL1Action(
 
     std::vector<uint8_t> pk_bytes =
         hexToBytes(wallet.private_key);
-
-    std::cout << "Private Key: "
-        << bytesToHex(pk_bytes)
-        << std::endl;
-
-    std::cout << "PK bytes size: "
-        << pk_bytes.size()
-        << std::endl;
-
-    std::cout << "PK string: "
-        << wallet.private_key
-        << std::endl;
-
-    std::cout << "PK string length: "
-        << wallet.private_key.size()
-        << std::endl;
 
     std::array<unsigned char, 32> privkey;
 
@@ -639,12 +590,6 @@ HyperliquidSigner::hash_struct(
                 "Agent(string source,bytes32 connectionId)"
             );
 
-
-        std::cout
-            << "TYPE HASH: "
-            << bytesToHex(type_hash)
-            << "\n";
-
         ribbon.insert(
             ribbon.end(),
             type_hash.begin(),
@@ -668,11 +613,6 @@ HyperliquidSigner::hash_struct(
         auto source_hash =
             keccak256(source_bytes);
 
-        std::cout
-            << "SOURCE HASH: "
-            << bytesToHex(source_hash)
-            << "\n";
-
         ribbon.insert(
             ribbon.end(),
             source_hash.begin(),
@@ -689,10 +629,6 @@ HyperliquidSigner::hash_struct(
             data.at("connectionId")
             .get<std::vector<uint8_t>>();
 
-        std::cout
-            << "CONNECTION ID: "
-            << bytesToHex(conn_id)
-            << "\n";
 
         if (conn_id.size() != 32)
         {
@@ -710,11 +646,6 @@ HyperliquidSigner::hash_struct(
 
     auto body_hash = keccak256(ribbon);
 
-    std::cout
-        << "BODY HASH: "
-        << bytesToHex(body_hash)
-        << "\n";
-
     return body_hash;
 }
 
@@ -727,12 +658,10 @@ std::vector<uint8_t> HyperliquidSigner::hash_eip712_message(const std::string& p
 std::vector<uint8_t> HyperliquidSigner::encode_typed_data(const json& full_message) {
     // 1. Get the Domain Hash (The "header" in Python)
     std::vector<uint8_t> domain_hash = hash_domain(full_message.at("domain"));
-    std::cout << "hash domain: " << bytesToHex(domain_hash) << "\n";
     // 2. Get the Message Hash (The "body" in Python)
     // We pass "primaryType" (e.g., "Agent") and the message data
     std::string primaryType = full_message.at("primaryType").get<std::string>();
     std::vector<uint8_t> message_hash = hash_eip712_message(primaryType, full_message.at("message"));
-    std::cout << "hash message: " << bytesToHex(message_hash) << "\n";
     // 3. Final EIP-712 Gluing (0x19 + 0x01 + DomainHash + MessageHash)
     std::vector<uint8_t> final_ribbon;
 
@@ -741,16 +670,7 @@ std::vector<uint8_t> HyperliquidSigner::encode_typed_data(const json& full_messa
     final_ribbon.insert(final_ribbon.end(), domain_hash.begin(), domain_hash.end());
     final_ribbon.insert(final_ribbon.end(), message_hash.begin(), message_hash.end());
     
-    std::cout << "Final Ribbon: "
-        << bytesToHex(final_ribbon)
-        << "\n";
-
     auto digest = keccak256(final_ribbon);
-
-    std::cout << "Digest: "
-        << bytesToHex(digest)
-        << "\n";
-
     return digest;
 }
 
@@ -855,10 +775,7 @@ Signature HyperliquidSigner:: sign_hash(
     // Cleanup
     // ==========================================
 
-    std::cout << "r=" << bytesToHex(sig_out.r) << '\n';
-    std::cout << "s=" << bytesToHex(sig_out.s) << '\n';
-    std::cout << "v=" << (int)sig_out.v << '\n';
-
+    
     secp256k1_context_destroy(ctx);
     return sig_out;
 }

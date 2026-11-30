@@ -18,7 +18,6 @@ void BBOFeed::parse(const json& message)
 	const auto& data = message["data"];
 	WsBbo bbo;
 	
-	std::cout << "bbo: " << data << "\n";
 	bbo.coin = data["coin"];
 	bbo.time = data["time"];
 		
@@ -29,7 +28,7 @@ void BBOFeed::parse(const json& message)
 			data["bbo"][0]["n"]
 		};
 	if (!data["bbo"][1].is_null()) 
-		bbo.bbo1 = WsLevel{
+		bbo.bbo2 = WsLevel{
 			data["bbo"][1]["px"],
 			data["bbo"][1]["sz"],
 			data["bbo"][1]["n"]

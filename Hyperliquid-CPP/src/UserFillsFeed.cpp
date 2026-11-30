@@ -17,8 +17,6 @@ void UserFillsFeed::parse(const json& message)
 
 	const auto& userFills = message["data"];
 
-	std::cout << userFills.dump(4) << "\n";
-
 	WsUserFills uFills;
 	uFills.user = userFills["user"];
 	

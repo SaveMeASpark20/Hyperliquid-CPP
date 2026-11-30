@@ -17,8 +17,6 @@ void OrderUpdateFeed::parse(const json& message)
 
 	const auto& orderUpdate = message["data"];
 
-	std::cout << orderUpdate.dump();
-
 	for (const auto& update : orderUpdate) 
 	{
 		OrderUpdate ordUpd;

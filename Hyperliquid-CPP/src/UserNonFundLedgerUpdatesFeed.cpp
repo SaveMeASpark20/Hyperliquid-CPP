@@ -17,8 +17,6 @@ void UserNonFundLedgerUpdatesFeed::parse(const json& message)
 
 	const auto& nonFundingUpdates = message["data"]["nonFundingLedgerUpdates"];
 
-	std::cout << nonFundingUpdates.dump(4) << "\n";
-
 	for (const auto& nonFundUpdate : nonFundingUpdates)
 	{
 		WsUserNonFundingLedgerUpdate nonFund;

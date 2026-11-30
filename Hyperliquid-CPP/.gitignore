@@ -61,6 +61,8 @@ Makefile
 *.ilk
 *.pdb
 
+.env
+
 
 # vcpkg
 vcpkg_installed/

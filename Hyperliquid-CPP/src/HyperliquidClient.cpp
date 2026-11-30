@@ -1,6 +1,12 @@
 #include "HyperliquidClient.h"
 
-    
+
+HyperliquidClient::HyperliquidClient(const HpConfig& config)
+    :httpClient_(config),
+    signer_(config)
+{
+}
+
 void HyperliquidClient::placeOrder(const OrderWire& order)
 {
     
@@ -12,8 +18,7 @@ void HyperliquidClient::placeOrder(const OrderWire& order)
     SignedL1Action signed_action =
         signer_.signL1Action(
             orderAction,
-            "",         
-            true       
+            ""       
         );
 
     json payload = signer_.toJson(signed_action);
@@ -24,15 +29,11 @@ void HyperliquidClient::placeOrder(const OrderWire& order)
             payload.dump()
         );
     
-    std::cout
-        << payload.dump(4)
-        << std::endl;
-
     
-    std::cout
-        << "RESPONSE:\n"
+        std::cout
+        << "RESPONSE: \n"
         << response
-        << std::endl;
+        << "\n";
     
     
 
@@ -52,8 +53,7 @@ void HyperliquidClient::sendAction(const Action& action)
     SignedL1Action signed_action =
         signer_.signL1Action(
             action,
-            "",
-            true
+            ""
         );
 
     json payload = signer_.toJson(signed_action);
@@ -63,10 +63,6 @@ void HyperliquidClient::sendAction(const Action& action)
             "/exchange",
             payload.dump()
         );
-
-    std::cout
-        << payload.dump(4)
-        << std::endl;
 
 
     std::cout

@@ -18,6 +18,9 @@
 #include <variant>
 
 #include "HyperliquidTypes.h"
+#include "HyperliquidConfig.h"
+
+
 
 
 using json = nlohmann::json;
@@ -179,10 +182,7 @@ struct SignedL1Action {
 	std::optional<uint64_t> expiresAfter;
 };
 
-struct Config {
-	std::string private_key;
-	std::string wallet_address;
-};
+
 
 //update_leverage_action = {
 //	"type": "updateLeverage",
@@ -195,10 +195,11 @@ class HyperliquidSigner
 {
 	public:
 
+		explicit HyperliquidSigner(const HpConfig& config);
+
 		SignedL1Action signL1Action(
 			const  Action& action,
 			std::string active_pool,
-			bool is_mainnet,
 			std::optional<std::string> vaultAddress = std::nullopt,
 			std::optional<uint64_t> expiresAfter = std::nullopt
 		);
@@ -209,6 +210,8 @@ class HyperliquidSigner
 		/*std::vector<uint8_t> hash_struct(const std::string& primaryType, const json& message);*/
 
 		json toJson(const SignedL1Action& signedAction);
+
+
 
 	private:
 		std::vector<uint8_t> packAction(const Action& action);
@@ -238,7 +241,10 @@ class HyperliquidSigner
 		json actionToJson(const UpdateLeverageAction& action);
 		std::vector<uint8_t> packActionImpl(const OrderAction& action);
 		std::vector<uint8_t> packActionImpl(const UpdateLeverageAction& action);
-		Config loadConfig();
+
+		bool isMainnet_;
+		std::string privateKey_;
+		std::string walletAddress_;
 };
 
 //struct HyperliquidOrder {

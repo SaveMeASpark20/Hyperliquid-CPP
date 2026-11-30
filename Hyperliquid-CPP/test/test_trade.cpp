@@ -1,7 +1,7 @@
 #include "WSConnect.h"
 #include <iostream>
 #include <iomanip>
-#include <curl/curl.h>
+//#include <curl/curl.h>
 
 #include <secp256k1.h>
 #include <boost/beast/core.hpp>
@@ -18,11 +18,12 @@
 //#include "HyperliquidSigner.h" 
 #include "HyperliquidClient.h" 
 #include "HyperliquidInfo.h" 
+#include "WSTypes.h"
 #define MODE_TEST 1 
 
 
 #ifdef _WIN32
-#pragma comment(lib, "libcurl.lib")
+//#pragma comment(lib, "libcurl.lib")
 #pragma comment(lib, "libssl.lib")
 #pragma comment(lib, "libcrypto.lib")
 #pragma comment(lib, "crypt32.lib")
@@ -54,19 +55,17 @@ int main()
         // =====================================================
 
         HyperliquidClient client;
-        //
-        //Order order;
-        /*OrderWire order;
+        OrderWire order;
 
         order.asset = 0;
         order.is_buy = true;
         order.px = "64876";
         order.sz = "10.27977";
         order.reduce_only = false;
-        order.tif = "Ioc";*/
+        order.tif = "Ioc";
 
 
-        //client.placeOrder(order);
+        client.placeOrder(order);
 
 
         //HyperliquidSigner signer;

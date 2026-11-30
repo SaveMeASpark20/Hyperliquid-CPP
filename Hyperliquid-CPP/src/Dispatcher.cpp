@@ -71,3 +71,29 @@ void Dispatcher::dispatch(const json& message)
 		userNonFundLedgerUpdatesFeed_.parse(message);
 	}
 }
+
+//void Dispatcher::routeIncomingMessage(const std::string& rawPayload, SharedMarketData& marketData)
+//{
+//	thread_local simdjson::ondemand::parser parser;
+//
+//	simdjson::padded_string json_buffer(rawPayload);
+//
+//	try 
+//	{
+//		simdjson::ondemand::document doc = parser.iterate(json_buffer);
+//		std::string_view channel = doc["channel"].get_string();
+//		if(channel == "trades") 			
+//			std::cout << "doc: " << doc << "\n";
+//
+//		if (channel == "allMids")
+//		{
+//			std::cout << "document: " << doc << "\n";
+//			AllMidsParser::processPayload(rawPayload, marketData);
+//		}
+//	}
+//	catch (const simdjson::simdjson_error& e)
+//	{
+//
+//	}
+//
+//}
